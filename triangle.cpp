@@ -23,6 +23,11 @@ double Triangle::area() const {
     return heronArea(*this);
 }
 
+bool onSegment(Point a, Point b, Point p) {
+    return min(a.x, b.x) - EPS <= p.x && p.x <= max(a.x, b.x) + EPS &&
+           min(a.y, b.y) - EPS <= p.y && p.y <= max(a.y, b.y) + EPS;
+}
+
 static int checkDegenerate(const Triangle &t, const Point &p) {
     double cross = (t.B.x - t.A.x)*(t.C.y - t.A.y) -
                    (t.B.y - t.A.y)*(t.C.x - t.A.x);
@@ -40,20 +45,21 @@ static int checkDegenerate(const Triangle &t, const Point &p) {
 int Triangle::containsByArea(const Point &p) const {
     double S = area();
 
-    if (S < EPS) return checkDegenerate(*this, p);
+    double S1 = Triangle{A, B, p}.area();
+    double S2 = Triangle{B, C, p}.area();
+    double S3 = Triangle{C, A, p}.area();
 
-    Triangle t1 = {A, B, p};
-    Triangle t2 = {B, C, p};
-    Triangle t3 = {C, A, p};
-
-    double S1 = t1.area();
-    double S2 = t2.area();
-    double S3 = t3.area();
+    if (S < EPS) {
+        if (onSegment(A, C, p)) return 0; 
+        return -1; 
+    }
 
     if (fabs(S - (S1 + S2 + S3)) < EPS) {
-        if (S1 < EPS || S2 < EPS || S3 < EPS) return 0;
+        if (S1 < EPS || S2 < EPS || S3 < EPS)
+            return 0;
         return 1;
     }
+
     return -1;
 }
 
@@ -66,6 +72,14 @@ int Triangle::containsByVector(const Point &p) const {
 
     double c3 = (A.x - C.x)*(p.y - C.y) -
                 (A.y - C.y)*(p.x - C.x);
+
+    double cross = (B.x - A.x)*(C.y - A.y) -
+                   (B.y - A.y)*(C.x - A.x);
+
+    if (fabs(cross) < EPS) {
+        if (onSegment(A, C, p)) return 0;
+        return -1;
+    }
 
     if (fabs(c1) < EPS || fabs(c2) < EPS || fabs(c3) < EPS)
         return 0;

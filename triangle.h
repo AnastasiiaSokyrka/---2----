@@ -2,7 +2,7 @@
 #include <cmath>
 #include <iostream>
 
-const double EPS = 1e-9;
+const double EPS = 1e-5;
 
 struct Point {
     double x, y;
